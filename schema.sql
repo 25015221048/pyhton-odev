@@ -1,0 +1,10 @@
+CREATE TABLE IF NOT EXISTS yayin (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    baslik TEXT NOT NULL,
+    yayinci TEXT NOT NULL,
+    oyun TEXT NOT NULL,
+    izleyici_sayisi INTEGER NOT NULL DEFAULT 0,
+    canli_mi INTEGER NOT NULL DEFAULT 1 CHECK (canli_mi IN (0, 1)),
+    yayin_yili INTEGER,
+    olusturma TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
