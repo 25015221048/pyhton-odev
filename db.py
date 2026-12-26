@@ -11,13 +11,14 @@ SCHEMA_YOLU = os.path.abspath(
 )
 
 
-def turkce_kucult(metin):
-    """Türkçe karakterleri (İ/I, Ş, Ğ, Ü, Ö, Ç) doğru küçülterek döndürür."""
+def arama_normalize(metin):
+    """Arama karşılaştırmasında Türkçe karakterleri ve I/İ/ı farkını dengeler."""
     if metin is None:
         return ""
     donusum = str.maketrans({
         "İ": "i",
-        "I": "ı",
+        "I": "i",
+        "ı": "i",
         "Ş": "ş",
         "Ğ": "ğ",
         "Ü": "ü",
@@ -43,7 +44,7 @@ def baglanti_ac(db_yolu=None):
     baglanti = sqlite3.connect(hedef_yol)
     baglanti.row_factory = sqlite3.Row
     baglanti.execute("PRAGMA foreign_keys = ON")
-    baglanti.create_function("TR_LOWER", 1, turkce_kucult)
+    baglanti.create_function("TR_LOWER", 1, arama_normalize)
     return baglanti
 
 
@@ -79,7 +80,7 @@ def yayinlari_listele(arama=None, db_yolu=None):
     try:
         temiz_arama = (arama or "").strip()
         if temiz_arama:
-            desen = f"%{turkce_kucult(temiz_arama)}%"
+            desen = f"%{arama_normalize(temiz_arama)}%"
             satirlar = baglanti.execute(
                 """
                 SELECT id, baslik, yayinci, oyun, izleyici_sayisi,
