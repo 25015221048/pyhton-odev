@@ -84,19 +84,35 @@ pytest -v
 | `PUT` | `/api/yayinlar/<id>` | Mevcut yayın kaydını güncelleme | `200` | `400`, `404` |
 | `DELETE` | `/api/yayinlar/<id>` | Yayın kaydını silme | `204` | `404` |
 
-## Örnek istekler
+## Örnek istekler (PowerShell)
 
 ```powershell
 # Ana ekran (endpoint listesi)
 curl.exe http://127.0.0.1:5000/
 
 # Yeni yayın ekleme (201)
-curl.exe -X POST http://127.0.0.1:5000/api/yayinlar `
-  -H "Content-Type: application/json" `
-  -d '{"baslik":"Valorant ranked, Immortal'\''a çıkıyoruz","yayinci":"GeceAvcisi","oyun":"Valorant","izleyici_sayisi":120,"canli_mi":true,"yayin_yili":2026}'
+$govde = @{
+    baslik          = "Valorant ranked, Immortal'a çıkıyoruz"
+    yayinci         = "GeceAvcisi"
+    oyun            = "Valorant"
+    izleyici_sayisi = 120
+    canli_mi        = $true
+    yayin_yili      = 2026
+} | ConvertTo-Json
+Invoke-RestMethod -Method Post -Uri http://127.0.0.1:5000/api/yayinlar `
+  -ContentType "application/json; charset=utf-8" `
+  -Body ([System.Text.Encoding]::UTF8.GetBytes($govde))
 
 # Başlıkta büyük/küçük harf duyarsız arama (200)
 curl.exe "http://127.0.0.1:5000/api/yayinlar?q=vAlOrAnT"
+
+# Mevcut yayını güncelleme (200)
+Invoke-RestMethod -Method Put -Uri http://127.0.0.1:5000/api/yayinlar/1 `
+  -ContentType "application/json; charset=utf-8" `
+  -Body '{"yayinci":"NisanciNova"}'
+
+# Yayın silme (204)
+curl.exe -i -X DELETE http://127.0.0.1:5000/api/yayinlar/1
 ```
 
 ## Ekran görüntüleri
